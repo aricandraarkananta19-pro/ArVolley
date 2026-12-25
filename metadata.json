@@ -1,0 +1,6 @@
+{
+  "name": "ArVolley by ARDEV",
+  "description": "ArVolley by ARDEV — Multi-Organization Volleyball Tournament Management SaaS Platform. Manage tournaments, drawing pools, multi-court fixtures, live scoring, FIVB standings, knockout brackets, operations, reports, and public portals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

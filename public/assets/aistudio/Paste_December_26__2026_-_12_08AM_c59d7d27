@@ -1,0 +1,1852 @@
+# VOLLEY MANAGER
+## MASTER PRODUCT REQUIREMENTS DOCUMENT (PRD)
+**Powered by ARDEV**
+
+| Document Information | Detail |
+|---|---|
+| Product Name | VOLLEY MANAGER |
+| Product Owner | ARDEV |
+| Document Type | Master PRD |
+| Version | 2.0 |
+| Date | 26 Desember 2026 |
+| Platform | Web Application |
+| Product Model | Multi-Organization SaaS |
+| Target Market | Klub, PBV, EO, sekolah, komunitas dan penyelenggara turnamen |
+| Status | Development Specification |
+
+---
+
+# BAB 1. PRODUCT OVERVIEW
+
+## 1.1 Latar Belakang
+
+Penyelenggaraan turnamen bola voli membutuhkan banyak pekerjaan administratif, mulai dari pendaftaran peserta, drawing, pembagian pool, penyusunan jadwal, pencatatan skor, perhitungan klasemen, penentuan tim lolos hingga penetapan juara.
+
+Proses tersebut masih sering dilakukan secara manual menggunakan Excel, WhatsApp dan pencatatan kertas.
+
+VOLLEY MANAGER dikembangkan untuk mengintegrasikan seluruh proses tersebut dalam satu aplikasi.
+
+## 1.2 Product Vision
+
+Menjadi platform manajemen kompetisi bola voli yang profesional, mudah digunakan, otomatis, akurat dan dapat digunakan oleh berbagai penyelenggara turnamen di Indonesia.
+
+## 1.3 Product Mission
+
+1. Mengotomatisasi pekerjaan administratif panitia.
+2. Mengurangi kesalahan drawing dan perhitungan pertandingan.
+3. Mempermudah penyusunan jadwal multi-lapangan.
+4. Menyediakan informasi kompetisi secara transparan.
+5. Mempermudah pengelolaan banyak turnamen.
+6. Membuka peluang bisnis SaaS untuk ARDEV.
+
+## 1.4 Target Pengguna
+
+- Pengurus klub bola voli.
+- Panitia turnamen.
+- Event Organizer olahraga.
+- Pengurus PBV.
+- Sekolah dan universitas.
+- Asosiasi bola voli.
+- Komunitas olahraga.
+
+## 1.5 Product Value Proposition
+
+**Create Tournament. Draw Teams. Generate Schedule. Manage Scores. Calculate Rankings. Determine Champions.**
+
+Panitia cukup memasukkan data peserta dan menentukan format kompetisi. Sistem membantu mengelola seluruh tahapan pertandingan.
+
+---
+
+# BAB 2. PRODUCT SCOPE
+
+## 2.1 Kapasitas Kompetisi
+
+Sistem wajib mendukung jumlah peserta berikut:
+
+| Jumlah Tim | Konfigurasi Contoh |
+|---:|---|
+| 4 | 1 Pool |
+| 8 | 2 Pool |
+| 12 | 3 atau 4 Pool |
+| 16 | 4 Pool |
+| 24 | 6 atau 8 Pool |
+| 32 | 8 Pool |
+| 64 | 16 Pool |
+| Custom | Sesuai kebutuhan |
+
+Jumlah pool, jumlah peserta per pool dan jumlah tim lolos tidak boleh dikunci secara permanen dalam kode.
+
+Sistem harus mampu menangani jumlah peserta yang tidak seimbang, termasuk jumlah ganjil dan konfigurasi custom.
+
+## 2.2 Format Kompetisi
+
+Sistem mendukung:
+
+1. Single Round Robin.
+2. Double Round Robin.
+3. Single Elimination.
+4. Double Elimination.
+5. Pool + Knockout.
+6. Custom Competition Format.
+
+Setiap turnamen dapat memiliki format berbeda.
+
+## 2.3 Kategori
+
+Kategori kompetisi dapat berupa:
+
+- Putra.
+- Putri.
+- Junior Putra.
+- Junior Putri.
+- Senior Putra.
+- Senior Putri.
+- U-12, U-14, U-16, U-18.
+- Kategori custom.
+
+Satu turnamen dapat memiliki banyak kategori.
+
+Setiap kategori memiliki drawing, jadwal, klasemen dan hasil kompetisi sendiri.
+
+---
+
+# BAB 3. TECHNOLOGY STACK & SYSTEM ARCHITECTURE
+
+## 3.1 Teknologi Utama
+
+### Frontend
+- React.
+- Vite.
+- TypeScript.
+- Tailwind CSS.
+- React Router.
+- TanStack Query.
+- Zustand atau Context API.
+- Reusable UI Components.
+
+### Backend
+- Node.js.
+- Express.js.
+- TypeScript.
+- REST API.
+- Zod untuk validasi.
+- JWT atau session-based authentication.
+
+### Database
+- TiDB Cloud Starter (MySQL-compatible).
+- MySQL2.
+- InnoDB.
+- Database migration.
+- UUID.
+
+### Infrastructure
+- Vercel untuk frontend.
+- Backend hosting yang mendukung Node.js.
+- TiDB Cloud untuk database.
+- GitHub untuk version control.
+
+### File Storage
+- Penyimpanan cloud untuk logo tim, logo turnamen dan dokumen.
+
+Catatan: penggunaan paket gratis mengikuti kuota dan ketentuan provider. Sistem harus dirancang agar dapat dipindahkan ke paket berbayar tanpa perubahan besar pada aplikasi.
+
+## 3.2 Arsitektur Sistem
+
+Browser tidak boleh mengakses TiDB secara langsung.
+
+Seluruh akses database wajib melewati backend API.
+
+```text
+                 USERS
+                   |
+          REACT + VITE FRONTEND
+                   |
+                REST API
+                   |
+          NODE.JS + EXPRESS
+                   |
+       -------------------------
+       |           |           |
+   AUTH SERVICE  BUSINESS   VALIDATION
+                 LOGIC
+       |           |           |
+       -------------------------
+                   |
+          COMPETITION ENGINE
+                   |
+       -------------------------
+       |       |       |       |
+     DRAW   FIXTURE  SCORE  BRACKET
+       |       |       |       |
+       -------------------------
+                   |
+              TiDB CLOUD
+              DATABASE
+                   |
+       -------------------------
+       |                       |
+   ADMIN PORTAL           PUBLIC PORTAL
+```
+
+## 3.3 Project Structure
+
+```text
+volley-manager/
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   ├── modules/
+│   │   ├── hooks/
+│   │   ├── services/
+│   │   ├── stores/
+│   │   ├── types/
+│   │   └── utils/
+│   └── package.json
+│
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── middleware/
+│   │   ├── modules/
+│   │   │   ├── auth/
+│   │   │   ├── organizations/
+│   │   │   ├── tournaments/
+│   │   │   ├── teams/
+│   │   │   ├── drawing/
+│   │   │   ├── fixtures/
+│   │   │   ├── matches/
+│   │   │   ├── standings/
+│   │   │   ├── qualification/
+│   │   │   ├── brackets/
+│   │   │   ├── referees/
+│   │   │   └── reports/
+│   │   ├── database/
+│   │   ├── routes/
+│   │   ├── utils/
+│   │   └── app.ts
+│   └── package.json
+│
+├── database/
+│   ├── migrations/
+│   ├── seeds/
+│   └── schema/
+│
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   └── e2e/
+│
+├── docs/
+└── README.md
+```
+
+---
+
+# BAB 4. USER ROLES & ACCESS CONTROL
+
+## 4.1 Role Management
+
+Sistem menggunakan role-based access control.
+
+| Role | Deskripsi |
+|---|---|
+| Super Admin | Mengelola platform secara keseluruhan |
+| Organization Owner | Mengelola organisasi dan pengguna |
+| Tournament Admin | Mengelola turnamen |
+| Tournament Operator | Mengelola data operasional |
+| Score Operator | Menginput hasil pertandingan |
+| Referee | Melihat pertandingan dan memasukkan hasil jika diberi izin |
+| Public User | Melihat informasi kompetisi |
+
+## 4.2 Permission Matrix
+
+| Modul | Super Admin | Owner | Admin | Operator | Score |
+|---|---|---|---|---|---|
+| Organizations | Full | Own | - | - | - |
+| Tournament | Full | Full | Full | View | View |
+| Teams | Full | Full | Full | Edit | View |
+| Drawing | Full | Full | Full | View | - |
+| Schedule | Full | Full | Full | Edit | View |
+| Score | Full | Full | Full | Limited | Edit |
+| Standings | Full | Full | Full | View | View |
+| Bracket | Full | Full | Full | View | View |
+| Reports | Full | Full | Full | Limited | - |
+| User Access | Full | Full | Limited | - | - |
+
+Seluruh permission harus dapat diperiksa di backend, bukan hanya menyembunyikan menu frontend.
+
+---
+
+# BAB 5. FUNCTIONAL REQUIREMENTS
+
+# MODULE 01 — AUTHENTICATION
+
+### Features
+
+- Login.
+- Logout.
+- Register organisasi.
+- Forgot password.
+- Reset password.
+- Update profile.
+- Change password.
+- Session management.
+- Role management.
+
+### Acceptance Criteria
+
+- Pengguna tidak dapat mengakses dashboard tanpa autentikasi.
+- Pengguna hanya dapat mengakses organisasi yang diizinkan.
+- Password disimpan menggunakan hash yang aman.
+- Session dapat dicabut oleh admin.
+- Endpoint terlindungi dari akses tanpa izin.
+
+---
+
+# MODULE 02 — ORGANIZATION MANAGEMENT
+
+Setiap pengguna dapat mengelola organisasi penyelenggara.
+
+### Data Organisasi
+
+- Organization name.
+- Logo.
+- Address.
+- Phone.
+- Email.
+- Website.
+- Description.
+- Social media.
+- Organization owner.
+
+### Features
+
+- Create organization.
+- Edit organization.
+- Upload logo.
+- Invite members.
+- Assign role.
+- Remove members.
+- Organization profile.
+
+### Business Rules
+
+Satu akun dapat menjadi anggota beberapa organisasi apabila diberikan akses.
+
+Seluruh data turnamen harus memiliki hubungan yang jelas dengan organisasi pemiliknya.
+
+---
+
+# MODULE 03 — TOURNAMENT MANAGEMENT
+
+### Tournament Creation
+
+Data yang dibutuhkan:
+
+| Field | Type |
+|---|---|
+| Tournament ID | UUID |
+| Tournament Name | String |
+| Slug | String |
+| Description | Text |
+| Logo | Image |
+| Organizer | Organization |
+| Location | String |
+| Start Date | Date |
+| End Date | Date |
+| Registration Date | Date |
+| Status | Enum |
+
+### Tournament Status
+
+- Draft.
+- Registration Open.
+- Registration Closed.
+- Preparation.
+- Ready.
+- Ongoing.
+- Completed.
+- Cancelled.
+
+### Features
+
+- Create tournament.
+- Edit tournament.
+- Duplicate tournament configuration.
+- Archive tournament.
+- Manage categories.
+- Configure competition rules.
+- Configure public page.
+- View tournament overview.
+
+### Acceptance Criteria
+
+Satu organisasi dapat mengelola banyak turnamen secara bersamaan.
+
+Data masing-masing turnamen tidak boleh bercampur.
+
+---
+
+# MODULE 04 — CATEGORY MANAGEMENT
+
+Setiap turnamen dapat memiliki beberapa kategori.
+
+Contoh:
+
+PORVOS CUP 2027
+- Putra Senior.
+- Putri Senior.
+- Putra Junior.
+- Putri Junior.
+
+Setiap kategori memiliki pengaturan:
+
+- Competition format.
+- Number of teams.
+- Number of pools.
+- Teams per pool.
+- Qualification quota.
+- Match format.
+- Point rules.
+- Tie-break rules.
+- Knockout settings.
+- Court allocation.
+
+Setiap kategori merupakan unit kompetisi yang berdiri sendiri.
+
+---
+
+# MODULE 05 — TEAM REGISTRATION
+
+### Team Data
+
+- Team ID.
+- Team Name.
+- Short Name.
+- Team Logo.
+- Club/Origin.
+- Manager.
+- Manager Phone.
+- Coach.
+- Seed Number.
+- Registration Status.
+
+### Features
+
+- Add team.
+- Edit team.
+- Delete team sebelum kompetisi dimulai.
+- Import Excel.
+- Export Excel.
+- Upload team logo.
+- Verify registration.
+- Team search.
+- Team filtering.
+
+### Athlete Management
+
+Setiap tim dapat mempunyai daftar atlet:
+
+- Full Name.
+- Date of Birth.
+- Gender.
+- Jersey Number.
+- Playing Position.
+- Captain Status.
+- Registration Status.
+
+### Registration Status
+
+- Pending.
+- Verified.
+- Rejected.
+- Withdrawn.
+
+### Business Rules
+
+- Nama tim tidak boleh duplikat dalam kategori yang sama.
+- Satu atlet dapat didaftarkan ke beberapa kompetisi sesuai kebijakan penyelenggara.
+- Nomor punggung harus unik dalam satu roster.
+- Roster yang sudah dikunci hanya dapat diubah dengan persetujuan admin.
+
+---
+
+# MODULE 06 — DRAWING ENGINE
+
+Drawing merupakan salah satu fitur paling penting dalam produk.
+
+## Drawing Modes
+
+### A. Random Drawing
+
+Sistem mengacak peserta secara otomatis.
+
+### B. Seeded Drawing
+
+Tim unggulan dibagi berdasarkan pot.
+
+Contoh:
+- Pot 1: Tim unggulan.
+- Pot 2: Tim unggulan berikutnya.
+- Pot 3: Tim lainnya.
+- Pot 4: Tim lainnya.
+
+### C. Manual Drawing
+
+Admin dapat menempatkan tim ke pool secara manual.
+
+### D. Snake Drawing
+
+Distribusi unggulan menggunakan urutan bergantian untuk menyeimbangkan kekuatan pool.
+
+## Pool Configuration
+
+Contoh 16 tim:
+
+- Pool A: 4 tim.
+- Pool B: 4 tim.
+- Pool C: 4 tim.
+- Pool D: 4 tim.
+
+Contoh 24 tim:
+
+- 8 pool.
+- Setiap pool berisi 3 tim.
+
+Konfigurasi alternatif harus tersedia.
+
+## Drawing Workflow
+
+1. Admin memilih kategori.
+2. Sistem mengambil peserta terverifikasi.
+3. Admin menentukan jumlah pool.
+4. Admin memilih metode drawing.
+5. Sistem melakukan pengacakan.
+6. Hasil ditampilkan.
+7. Admin dapat melakukan penyesuaian jika metode mengizinkan.
+8. Admin menyetujui hasil.
+9. Drawing dikunci.
+10. Hasil dapat dicetak atau dipublikasikan.
+
+## Drawing Rules
+
+- Setiap tim hanya berada dalam satu pool pada satu drawing.
+- Jumlah anggota pool harus sesuai konfigurasi.
+- Seeded drawing harus mematuhi distribusi pot.
+- Hasil drawing harus dapat ditelusuri.
+- Simpan random seed dan hasil undian.
+- Drawing yang sudah dikunci tidak dapat diubah tanpa otorisasi.
+- Drawing ulang menghasilkan versi baru, bukan menghapus riwayat sebelumnya.
+
+## Acceptance Criteria
+
+Drawing 4, 8, 12, 16, 24, 32 dan 64 tim harus lulus pengujian tanpa peserta ganda atau peserta hilang.
+
+---
+
+# MODULE 07 — FIXTURE GENERATOR
+
+Fitur penyusunan jadwal otomatis.
+
+## Input Parameters
+
+- Competition Format.
+- Pool Configuration.
+- Number of Courts.
+- Match Start Date.
+- Match Start Time.
+- Match Duration.
+- Match Interval.
+- Minimum Team Rest.
+- Break Time.
+- Daily Operating Hours.
+- Court Availability.
+
+## Round Robin Engine
+
+Sistem menggunakan algoritma round robin untuk menyusun pasangan pertandingan.
+
+Dukung jumlah peserta ganjil menggunakan bye pada satu putaran.
+
+### Round Robin Example
+
+Pool A:
+- Team A.
+- Team B.
+- Team C.
+- Team D.
+
+Contoh jadwal:
+
+| Match | Home | Away |
+|---|---|---|
+| 1 | A | D |
+| 2 | B | C |
+| 3 | A | C |
+| 4 | D | B |
+| 5 | A | B |
+| 6 | C | D |
+
+Semua tim harus bertemu satu kali pada single round robin.
+
+## Automatic Scheduling
+
+Sistem menentukan:
+
+- Match Number.
+- Match Date.
+- Start Time.
+- End Time.
+- Court.
+- Team A.
+- Team B.
+- Match Stage.
+
+## Scheduling Constraints
+
+1. Tim tidak dapat bermain dalam dua pertandingan pada waktu yang sama.
+2. Lapangan tidak dapat digunakan oleh dua pertandingan bersamaan.
+3. Pertandingan harus mengikuti minimum rest time.
+4. Pertandingan harus berada dalam jam operasional.
+5. Penjadwalan harus memperhatikan ketersediaan lapangan.
+6. Pertandingan yang ditunda harus dapat dijadwalkan ulang.
+7. Sistem memberikan peringatan jika jadwal tidak memungkinkan.
+
+## Scheduling Optimization
+
+Prioritas algoritma:
+
+1. Tidak ada konflik pertandingan.
+2. Memenuhi waktu istirahat minimum.
+3. Mengoptimalkan penggunaan lapangan.
+4. Mengurangi waktu kosong.
+5. Menyeimbangkan jadwal setiap tim.
+
+Admin dapat memilih strategi jadwal:
+- Minimize Total Duration.
+- Maximize Court Utilization.
+- Balanced Rest Time.
+- Manual Adjustment.
+
+Jika seluruh constraint tidak dapat dipenuhi, sistem harus menunjukkan konflik dan tidak boleh diam-diam menghasilkan jadwal yang tidak valid.
+
+---
+
+# MODULE 08 — MATCH CENTER
+
+Match Center adalah pusat pengelolaan seluruh pertandingan.
+
+### Match Information
+
+- Match Number.
+- Category.
+- Pool.
+- Round.
+- Team A.
+- Team B.
+- Date.
+- Time.
+- Court.
+- Referee.
+- Match Status.
+
+### Match Status
+
+- Scheduled.
+- Ready.
+- Live.
+- Completed.
+- Postponed.
+- Cancelled.
+- Walkover.
+
+### Match Detail
+
+Setiap pertandingan mempunyai halaman detail untuk input skor dan riwayat pertandingan.
+
+### Features
+
+- Start Match.
+- Input Set Score.
+- Edit Score.
+- Confirm Result.
+- Approve Result.
+- Cancel Match.
+- Postpone Match.
+- Walkover.
+- View History.
+
+---
+
+# MODULE 09 — SCORE ENGINE
+
+Sistem mendukung:
+
+- Best of 3.
+- Best of 5.
+- Custom match format.
+
+### Default Volleyball Rules
+
+Best of 5:
+- Set 1–4 dimainkan hingga 25 poin.
+- Set 5 dimainkan hingga 15 poin.
+- Kemenangan harus memiliki selisih minimal 2 poin.
+
+Best of 3:
+- Set 1–2 dimainkan hingga 25 poin.
+- Set 3 dimainkan hingga 15 poin.
+- Kemenangan harus memiliki selisih minimal 2 poin.
+
+Target dan aturan harus dapat dikonfigurasi mengikuti regulasi kompetisi.
+
+### Score Validation
+
+Contoh:
+
+| Skor | Validasi |
+|---|---|
+| 25–20 | Valid |
+| 25–24 | Tidak valid |
+| 27–25 | Valid |
+| 15–10 | Valid untuk set penentuan |
+| 15–14 | Tidak valid |
+
+Sistem wajib memvalidasi:
+- Target skor.
+- Selisih skor.
+- Jumlah set.
+- Pemenang.
+- Kesesuaian match format.
+
+### Result Approval
+
+Hasil pertandingan tidak langsung memengaruhi klasemen sebelum dinyatakan resmi sesuai alur persetujuan.
+
+Koreksi hasil harus:
+- Mencatat hasil lama.
+- Mencatat hasil baru.
+- Meminta alasan.
+- Merekam pengguna yang melakukan perubahan.
+- Menghitung ulang seluruh hasil yang terdampak.
+
+---
+
+# MODULE 10 — POINT SYSTEM
+
+Sistem poin harus configurable.
+
+### Default FIVB-style Best of 5
+
+| Hasil | Poin Menang | Poin Kalah |
+|---|---:|---:|
+| 3–0 | 3 | 0 |
+| 3–1 | 3 | 0 |
+| 3–2 | 2 | 1 |
+
+### Standings Data
+
+- Played.
+- Won.
+- Lost.
+- Sets Won.
+- Sets Lost.
+- Set Ratio.
+- Points For.
+- Points Against.
+- Points Ratio.
+- Match Points.
+
+### Formula
+
+Set Ratio:
+
+Sets Won / Sets Lost.
+
+Points Ratio:
+
+Points For / Points Against.
+
+Apabila penyebut bernilai nol, gunakan aturan perbandingan khusus yang didefinisikan dalam regulasi kompetisi, bukan pembagian yang menghasilkan error.
+
+### Acceptance Criteria
+
+Setiap pertandingan resmi yang disimpan harus memperbarui statistik tim yang terlibat.
+
+---
+
+# MODULE 11 — STANDINGS & RANKING ENGINE
+
+Klasemen harus dihitung berdasarkan hasil pertandingan resmi.
+
+### Default Ranking Order
+
+1. Match Points.
+2. Matches Won.
+3. Set Ratio.
+4. Points Ratio.
+5. Head-to-head berdasarkan regulasi.
+
+### Tie-Break Configuration
+
+Admin dapat menentukan urutan kriteria.
+
+Sistem harus mendukung:
+- Dua tim seri.
+- Tiga tim atau lebih seri.
+- Head-to-head.
+- Mini-table untuk grup tim yang seri.
+- Best third place.
+- Wildcard.
+
+Untuk pertandingan dengan beberapa tim seri, algoritma harus menghitung ulang kelompok tim yang masih terikat sesuai aturan tie-break yang dipilih.
+
+### Standings Page
+
+Menampilkan klasemen masing-masing pool.
+
+| Pos | Tim | M | W | L | SW | SL | PTS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 1 | Tim A | 3 | 3 | 0 | 9 | 1 | 9 |
+| 2 | Tim B | 3 | 2 | 1 | 7 | 4 | 6 |
+| 3 | Tim C | 3 | 1 | 2 | 4 | 7 | 3 |
+| 4 | Tim D | 3 | 0 | 3 | 1 | 9 | 0 |
+
+Angka di atas merupakan ilustrasi.
+
+### Public Display
+
+Klasemen dapat dilihat tanpa login.
+
+---
+
+# MODULE 12 — QUALIFICATION ENGINE
+
+Modul penentuan tim lolos ke babak berikutnya.
+
+### Qualification Options
+
+- Top 1.
+- Top 2.
+- Top 3.
+- Top 4.
+- Best Third Place.
+- Best Runner-up.
+- Wildcard.
+- Custom Qualification.
+
+### Example
+
+Turnamen 16 tim:
+- 4 pool.
+- 4 tim per pool.
+- 2 tim lolos per pool.
+- Total 8 tim masuk perempat final.
+
+### Qualification Workflow
+
+1. Semua pertandingan pool selesai.
+2. Sistem memeriksa status hasil.
+3. Sistem menghitung klasemen.
+4. Sistem memeriksa tie-break.
+5. Sistem menentukan tim lolos.
+6. Admin melihat preview.
+7. Admin menyetujui hasil.
+8. Knockout bracket dibuat.
+
+Jika masih ada pertandingan belum selesai atau protes hasil belum diputuskan, sistem harus memperingatkan admin.
+
+---
+
+# MODULE 13 — KNOCKOUT BRACKET ENGINE
+
+### Supported Rounds
+
+- Round of 64.
+- Round of 32.
+- Round of 16.
+- Quarter Final.
+- Semi Final.
+- Third Place.
+- Final.
+
+### Features
+
+- Automatic Bracket Generation.
+- Manual Pairing.
+- Seeded Bracket.
+- Cross-Pool Bracket.
+- Bye Management.
+- Winner Progression.
+- Third Place Match.
+- Champion Determination.
+
+### Example: 16 Teams
+
+```text
+QUARTER FINAL
+
+A1 ─────┐
+        ├── QF1 ───┐
+B2 ─────┘          |
+                   ├── SF1 ───┐
+C1 ─────┐          |          |
+        ├── QF2 ───┘          |
+D2 ─────┘                     |
+                              ├── FINAL ── CHAMPION
+B1 ─────┐                     |
+        ├── QF3 ───┐          |
+A2 ─────┘          |          |
+                   ├── SF2 ───┘
+D1 ─────┐          |
+        ├── QF4 ───┘
+C2 ─────┘
+```
+
+### Bracket Rules
+
+- Pemenang otomatis masuk ke babak berikutnya.
+- Tim yang kalah tidak dapat maju.
+- Pertandingan harus memiliki pasangan tim yang valid.
+- Bye harus diatur dengan aturan yang jelas.
+- Bracket tidak boleh diubah secara otomatis setelah babak berjalan.
+- Koreksi hasil harus melalui prosedur resmi.
+
+---
+
+# MODULE 14 — REFEREE & OFFICIAL MANAGEMENT
+
+### Referee Data
+
+- Name.
+- Phone.
+- Certification.
+- Origin.
+- Status.
+
+### Features
+
+- Add Referee.
+- Assign Referee.
+- Schedule Referee.
+- Match Official List.
+- Referee History.
+
+### Rules
+
+Satu wasit tidak boleh ditugaskan pada dua pertandingan yang waktunya bertabrakan.
+
+---
+
+# MODULE 15 — DISCIPLINARY MANAGEMENT
+
+Mencatat kejadian selama pertandingan.
+
+### Event Types
+
+- Yellow Card.
+- Red Card.
+- Yellow + Red Card.
+- Player Disqualification.
+- Team Sanction.
+- Protest.
+- Walkover.
+- Match Incident.
+
+Setiap event memiliki:
+- Match.
+- Team.
+- Player.
+- Event Type.
+- Description.
+- Recorded By.
+- Date.
+
+Pencatatan kejadian tidak boleh mengubah hasil kompetisi secara otomatis tanpa keputusan resmi.
+
+---
+
+# MODULE 16 — PUBLIC TOURNAMENT PORTAL
+
+Setiap turnamen memiliki halaman publik tersendiri.
+
+### URL Example
+
+```text
+volley-manager.com/t/porvos-cup-2027
+```
+
+### Public Pages
+
+1. Tournament Overview.
+2. Tournament Information.
+3. Teams.
+4. Drawing Pool.
+5. Match Schedule.
+6. Live Score.
+7. Standings.
+8. Knockout Bracket.
+9. Results.
+10. Champion.
+
+### Public Access
+
+- Tidak perlu login.
+- Read-only.
+- Tidak dapat mengubah skor.
+- Tidak dapat mengakses data privat atlet.
+- Dapat dibagikan melalui WhatsApp dan media sosial.
+
+### Real-Time Updates
+
+Hasil pertandingan dan klasemen diperbarui melalui mekanisme polling atau WebSocket/SSE.
+
+Mekanisme harus memiliki fallback apabila koneksi real-time tidak tersedia.
+
+---
+
+# MODULE 17 — REPORTS & EXPORT
+
+### Export Options
+
+| Report | Format |
+|---|---|
+| Team Registration | PDF / Excel |
+| Athlete List | PDF / Excel |
+| Drawing Results | PDF |
+| Match Schedule | PDF / Excel |
+| Match Results | PDF / Excel |
+| Standings | PDF / Excel |
+| Knockout Bracket | PDF |
+| Final Report | PDF |
+
+### Document Branding
+
+Setiap laporan mencantumkan:
+- Logo turnamen.
+- Nama penyelenggara.
+- Nama kompetisi.
+- Tanggal.
+- Kategori.
+- Nomor halaman.
+- Tanggal dokumen dibuat.
+
+Laporan harus mengambil data langsung dari database dan bukan dari dummy data.
+
+---
+
+# MODULE 18 — NOTIFICATION SYSTEM
+
+Fitur pengembangan berikutnya:
+
+- Jadwal pertandingan.
+- Perubahan jadwal.
+- Pengingat pertandingan.
+- Hasil pertandingan.
+- Informasi kelolosan.
+- Pengumuman kompetisi.
+
+Channel:
+- In-app notification.
+- WhatsApp integration.
+- Email notification.
+
+WhatsApp integration menggunakan provider resmi dan harus memiliki persetujuan pengguna jika diperlukan.
+
+---
+
+# BAB 6. DATABASE ARCHITECTURE
+
+## 6.1 Database Engine
+
+TiDB Cloud Starter menggunakan kompatibilitas MySQL.
+
+Database:
+
+`volley_manager`
+
+## 6.2 Database Tables
+
+### Organization & User
+
+1. organizations
+2. app_users
+3. organization_members
+4. user_sessions
+5. roles
+6. permissions
+7. role_permissions
+
+### Tournament
+
+8. tournaments
+9. tournament_categories
+10. tournament_settings
+11. tournament_rules
+12. tournament_announcements
+
+### Teams
+
+13. teams
+14. players
+15. team_players
+16. team_documents
+17. team_registrations
+
+### Drawing
+
+18. pools
+19. draws
+20. draw_results
+21. pool_teams
+
+### Schedule
+
+22. venues
+23. courts
+24. referees
+25. matches
+26. match_officials
+27. match_reschedules
+
+### Scoring
+
+28. match_sets
+29. match_events
+30. match_result_history
+31. standings
+32. standings_history
+
+### Qualification & Bracket
+
+33. qualification_rules
+34. qualification_results
+35. brackets
+36. bracket_slots
+
+### System
+
+37. notifications
+38. audit_logs
+39. file_assets
+40. public_page_settings
+
+## 6.3 Database Requirements
+
+- Gunakan UUID sebagai primary key.
+- Gunakan foreign key.
+- Gunakan unique constraints.
+- Gunakan indexing pada kolom pencarian.
+- Gunakan transaksi database untuk proses penting.
+- Gunakan migration versioning.
+- Gunakan database backup.
+- Terapkan isolasi organisasi melalui backend authorization.
+- Simpan riwayat perubahan hasil pertandingan.
+
+## 6.4 Data Integrity
+
+Database harus memastikan:
+
+1. Tidak ada tim yang berada di dua pool dalam drawing yang sama.
+2. Tidak ada nomor pertandingan ganda dalam kategori.
+3. Tidak ada skor tanpa pertandingan.
+4. Tidak ada hasil tanpa pemenang yang valid.
+5. Tidak ada slot bracket yang menunjuk ke pertandingan yang tidak sesuai.
+6. Tidak ada pengguna yang mengakses organisasi lain.
+7. Tidak ada penghapusan data historis pertandingan yang sudah disahkan tanpa prosedur administrasi.
+
+Gunakan transaksi untuk operasi yang mengubah beberapa tabel sekaligus.
+
+## 6.5 Source of Truth
+
+Hasil pertandingan resmi merupakan sumber utama perhitungan klasemen.
+
+Tabel standings berfungsi sebagai hasil kalkulasi yang dapat dibangun ulang dari hasil pertandingan.
+
+Jangan mengandalkan nilai klasemen yang dimasukkan secara manual oleh frontend.
+
+---
+
+# BAB 7. API REQUIREMENTS
+
+Backend menggunakan REST API dengan prefix:
+
+`/api/v1`
+
+### Authentication
+
+```text
+POST /auth/login
+POST /auth/register
+POST /auth/logout
+POST /auth/forgot-password
+GET  /auth/me
+```
+
+### Organization
+
+```text
+GET    /organizations
+POST   /organizations
+GET    /organizations/:id
+PUT    /organizations/:id
+GET    /organizations/:id/members
+POST   /organizations/:id/members
+```
+
+### Tournament
+
+```text
+GET    /tournaments
+POST   /tournaments
+GET    /tournaments/:id
+PUT    /tournaments/:id
+DELETE /tournaments/:id
+```
+
+### Categories
+
+```text
+GET  /tournaments/:id/categories
+POST /tournaments/:id/categories
+PUT  /categories/:id
+```
+
+### Teams
+
+```text
+GET    /categories/:id/teams
+POST   /categories/:id/teams
+PUT    /teams/:id
+DELETE /teams/:id
+POST   /teams/import
+```
+
+### Drawing
+
+```text
+POST /categories/:id/draws
+POST /draws/:id/generate
+GET  /draws/:id/preview
+POST /draws/:id/lock
+POST /draws/:id/unlock
+```
+
+### Fixtures
+
+```text
+POST /categories/:id/fixtures/generate
+GET  /categories/:id/fixtures
+PUT  /matches/:id/schedule
+POST /matches/:id/reschedule
+```
+
+### Matches
+
+```text
+GET  /matches/:id
+POST /matches/:id/start
+POST /matches/:id/score
+POST /matches/:id/approve
+POST /matches/:id/correct
+```
+
+### Standings
+
+```text
+GET  /categories/:id/standings
+GET  /pools/:id/standings
+POST /categories/:id/standings/recalculate
+```
+
+### Qualification
+
+```text
+GET  /categories/:id/qualification/preview
+POST /categories/:id/qualification/approve
+```
+
+### Bracket
+
+```text
+POST /categories/:id/brackets/generate
+GET  /categories/:id/brackets
+PUT  /brackets/:id/slots/:slotId
+```
+
+### Public API
+
+```text
+GET /public/tournaments/:slug
+GET /public/tournaments/:slug/teams
+GET /public/tournaments/:slug/schedule
+GET /public/tournaments/:slug/standings
+GET /public/tournaments/:slug/brackets
+GET /public/matches/:id
+```
+
+Semua endpoint harus memiliki validasi, autentikasi, authorization, rate limiting sesuai kebutuhan dan error handling.
+
+---
+
+# BAB 8. UI/UX DESIGN REQUIREMENTS
+
+## 8.1 Design Direction
+
+Konsep desain:
+
+**Modern Sports SaaS Dashboard 2026**
+
+Karakter desain:
+- Profesional.
+- Minimalis.
+- Bersih.
+- Modern.
+- Mudah digunakan panitia.
+- Data-oriented.
+- Mobile responsive.
+
+## 8.2 Color System
+
+| Element | Color |
+|---|---|
+| Primary | Navy #172D4A |
+| Secondary | Blue #2563EB |
+| Success | Green #16A34A |
+| Warning | Amber #F59E0B |
+| Danger | Red #DC2626 |
+| Background | #F8FAFC |
+| Surface | #FFFFFF |
+| Text | #0F172A |
+
+## 8.3 Typography
+
+Gunakan Inter.
+
+Hierarki:
+- Heading.
+- Section Title.
+- Body.
+- Caption.
+- Data Label.
+
+## 8.4 Layout
+
+Desktop:
+- Sidebar.
+- Top Navigation.
+- Main Content.
+- Contextual Actions.
+
+Mobile:
+- Collapsible Navigation.
+- Bottom Navigation untuk menu utama bila sesuai.
+- Responsive Tables.
+- Mobile-friendly Score Input.
+- Touch-friendly Buttons.
+
+## 8.5 UI Components
+
+- Dashboard Cards.
+- Data Tables.
+- Modal Dialog.
+- Confirmation Dialog.
+- Dropdown.
+- Tabs.
+- Badge.
+- Search.
+- Filters.
+- Pagination.
+- Toast Notification.
+- Loading Skeleton.
+- Empty State.
+- Error State.
+
+## 8.6 Sitemap
+
+```text
+VOLLEY MANAGER
+│
+├── Dashboard
+│
+├── Organizations
+│
+├── Tournaments
+│   ├── All Tournaments
+│   ├── Create Tournament
+│   └── Tournament Overview
+│
+├── Competition
+│   ├── Categories
+│   ├── Team Registration
+│   ├── Athletes
+│   ├── Drawing Pool
+│   ├── Fixture Generator
+│   ├── Match Schedule
+│   ├── Match Center
+│   ├── Standings
+│   ├── Qualification
+│   └── Knockout Bracket
+│
+├── Operations
+│   ├── Referees
+│   ├── Courts
+│   ├── Venues
+│   ├── Officials
+│   └── Disciplinary
+│
+├── Public Portal
+│
+├── Reports
+│
+└── Settings
+    ├── Profile
+    ├── Users & Roles
+    ├── Organization
+    ├── Competition Rules
+    └── Audit Logs
+```
+
+---
+
+# BAB 9. DASHBOARD REQUIREMENTS
+
+Dashboard utama menampilkan:
+
+### Summary Cards
+
+- Total Organizations.
+- Total Tournaments.
+- Active Tournaments.
+- Total Teams.
+- Total Matches.
+- Completed Matches.
+- Live Matches.
+- Upcoming Matches.
+
+### Tournament Overview
+
+- Daftar turnamen aktif.
+- Status turnamen.
+- Jumlah peserta.
+- Jumlah pertandingan.
+- Persentase pertandingan selesai.
+
+### Today's Matches
+
+- Match Number.
+- Teams.
+- Time.
+- Court.
+- Status.
+- Input Score Action.
+
+### Recent Activities
+
+- Drawing created.
+- Match completed.
+- Score updated.
+- Schedule changed.
+- Tournament published.
+
+Semua statistik dashboard harus berasal dari database.
+
+---
+
+# BAB 10. BUSINESS RULES
+
+## 10.1 Tournament Lifecycle
+
+```text
+DRAFT
+  |
+REGISTRATION
+  |
+REGISTRATION CLOSED
+  |
+PREPARATION
+  |
+DRAWING
+  |
+DRAWING LOCKED
+  |
+SCHEDULE GENERATED
+  |
+READY
+  |
+ONGOING
+  |
+COMPLETED
+  |
+ARCHIVED
+```
+
+Perubahan status harus memiliki validasi dan permission.
+
+## 10.2 Match Lifecycle
+
+```text
+SCHEDULED
+   |
+READY
+   |
+LIVE
+   |
+COMPLETED
+   |
+APPROVED
+```
+
+Status tambahan:
+- Postponed.
+- Cancelled.
+- Walkover.
+
+## 10.3 Score Correction
+
+Apabila skor dikoreksi:
+1. Validasi permission.
+2. Minta alasan perubahan.
+3. Simpan histori lama.
+4. Simpan hasil baru.
+5. Validasi ulang skor.
+6. Hitung ulang klasemen.
+7. Evaluasi ulang kelolosan.
+8. Evaluasi bracket yang terdampak.
+9. Catat audit log.
+
+## 10.4 Data Locking
+
+Drawing dan hasil kompetisi harus memiliki mekanisme lock.
+
+Perubahan terhadap data yang sudah dikunci memerlukan otorisasi.
+
+---
+
+# BAB 11. NON-FUNCTIONAL REQUIREMENTS
+
+| Category | Requirement |
+|---|---|
+| Performance | Target halaman utama di bawah 3 detik pada jaringan memadai |
+| API | Respons normal target di bawah 500 ms |
+| Database | Indexed queries dan connection pooling |
+| Security | HTTPS, secure authentication, RBAC |
+| Scalability | Multi-organisasi dan 64+ tim per kategori |
+| Availability | Dirancang untuk operasional turnamen |
+| Backup | Backup database terjadwal |
+| Responsive | Mobile, tablet, desktop |
+| Maintainability | Modular architecture |
+| Logging | Audit dan error logs |
+| Accessibility | Navigasi dan kontras yang baik |
+
+Target performa harus diuji dengan kondisi beban nyata, bukan hanya data contoh.
+
+---
+
+# BAB 12. SECURITY REQUIREMENTS
+
+1. Database credential hanya berada di backend.
+2. Jangan menggunakan VITE_ untuk menyimpan password TiDB.
+3. Semua query harus parameterized.
+4. Gunakan password hashing.
+5. Terapkan authorization di setiap endpoint privat.
+6. Terapkan rate limiting.
+7. Validasi file upload.
+8. Batasi ukuran file.
+9. Gunakan HTTPS.
+10. Lindungi dari SQL Injection.
+11. Lindungi dari XSS dan CSRF sesuai model autentikasi.
+12. Terapkan audit logs.
+13. Jangan menyimpan password atau token rahasia di log.
+14. Backup database secara berkala.
+15. Gunakan least-privilege database account.
+16. Pisahkan environment development dan production.
+
+---
+
+# BAB 13. TESTING & QUALITY ASSURANCE
+
+## 13.1 Drawing Testing
+
+| Test | Expected Result |
+|---|---|
+| 4 teams | Semua tim teralokasi |
+| 8 teams | Pembagian sesuai pool |
+| 12 teams | Format 3×4 dan 4×3 valid |
+| 16 teams | 4 pool |
+| 24 teams | 6×4 dan 8×3 valid |
+| 32 teams | 8 pool |
+| 64 teams | 16 pool |
+| Duplicate team | Ditolak |
+| Locked drawing | Tidak bisa diedit tanpa izin |
+
+## 13.2 Fixture Testing
+
+- Semua pasangan round robin terbentuk.
+- Tidak ada pertandingan ganda.
+- Tidak ada bentrok tim.
+- Tidak ada bentrok lapangan.
+- Jeda pertandingan terpenuhi.
+- Jumlah pertandingan sesuai formula.
+
+Single Round Robin:
+
+n(n-1)/2 pertandingan per pool.
+
+Double Round Robin:
+
+n(n-1) pertandingan per pool.
+
+## 13.3 Score Testing
+
+- Best of 3.
+- Best of 5.
+- Skor deuce.
+- Skor set penentuan.
+- Invalid score.
+- Walkover.
+- Correction.
+- Result approval.
+
+## 13.4 Standings Testing
+
+- Poin pertandingan.
+- Jumlah kemenangan.
+- Set ratio.
+- Points ratio.
+- Head-to-head.
+- Multiple-team tie.
+- Best third place.
+
+## 13.5 Bracket Testing
+
+- 4 tim.
+- 8 tim.
+- 16 tim.
+- 32 tim.
+- 64 tim.
+- Bye.
+- Winner progression.
+- Third place.
+- Final.
+- Result correction.
+
+## 13.6 Security Testing
+
+- Unauthorized API.
+- Cross-organization access.
+- Role permissions.
+- SQL Injection.
+- Invalid token.
+- Public/private data separation.
+
+---
+
+# BAB 14. MVP & DEVELOPMENT PRIORITIES
+
+## Phase 1 — Foundation
+
+Prioritas:
+- Project setup.
+- Database TiDB.
+- Backend API.
+- Authentication.
+- Organization.
+- Tournament.
+- Categories.
+- Team Management.
+
+Output: aplikasi dapat membuat turnamen dan mengelola peserta.
+
+## Phase 2 — Competition Engine
+
+Prioritas:
+- Drawing.
+- Pool Management.
+- Round Robin.
+- Fixture Generator.
+- Schedule Management.
+
+Output: panitia dapat melakukan drawing dan membuat jadwal.
+
+## Phase 3 — Scoring Engine
+
+Prioritas:
+- Match Center.
+- Score Input.
+- Score Validation.
+- Result Approval.
+- Standings.
+- Ranking.
+
+Output: pertandingan dan klasemen dapat berjalan otomatis.
+
+## Phase 4 — Knockout Engine
+
+Prioritas:
+- Qualification.
+- Knockout Bracket.
+- Winner Progression.
+- Champion Determination.
+
+Output: kompetisi dapat berjalan sampai final.
+
+## Phase 5 — Public Portal
+
+Prioritas:
+- Tournament Public Page.
+- Public Schedule.
+- Live Score.
+- Standings.
+- Bracket.
+- Results.
+
+Output: peserta dan penonton dapat melihat informasi kompetisi.
+
+## Phase 6 — Advanced Operations
+
+Prioritas:
+- Referee Management.
+- Athlete Management.
+- Disciplinary.
+- Notifications.
+- PDF Export.
+- Excel Export.
+- Final Reports.
+
+Output: sistem pengelolaan turnamen lebih lengkap.
+
+## Phase 7 — Testing & Production
+
+- Load testing.
+- Integration testing.
+- Security testing.
+- Database backup.
+- Deployment.
+- Production monitoring.
+
+---
+
+# BAB 15. SUCCESS METRICS
+
+| KPI | Target |
+|---|---|
+| Drawing 64 tim | Di bawah 1 menit |
+| Fixture generation | Di bawah 10 detik pada konfigurasi normal |
+| Standings accuracy | 100% terhadap regulasi |
+| Schedule conflicts | Tidak ada konflik yang lolos validasi |
+| Data integrity | Tidak ada data kompetisi tercampur |
+| Mobile usability | Semua fungsi inti tersedia |
+| Export accuracy | 100% sesuai database |
+| Result traceability | Semua koreksi dapat ditelusuri |
+
+---
+
+# BAB 16. DEFINITION OF DONE
+
+Aplikasi baru boleh dinyatakan selesai jika:
+
+- [ ] Multi-organisasi berjalan.
+- [ ] Authentication berjalan.
+- [ ] Role management berjalan.
+- [ ] Tournament management berjalan.
+- [ ] Multiple categories berjalan.
+- [ ] Team management berjalan.
+- [ ] Drawing engine berjalan.
+- [ ] Random drawing berjalan.
+- [ ] Seeded drawing berjalan.
+- [ ] Manual drawing berjalan.
+- [ ] Fixture generator berjalan.
+- [ ] Multi-court scheduling berjalan.
+- [ ] Score input berjalan.
+- [ ] Score validation berjalan.
+- [ ] Standings otomatis berjalan.
+- [ ] Ranking otomatis berjalan.
+- [ ] Qualification berjalan.
+- [ ] Knockout bracket berjalan.
+- [ ] Public portal berjalan.
+- [ ] PDF export berjalan.
+- [ ] Excel export berjalan.
+- [ ] Audit logs berjalan.
+- [ ] Database aman.
+- [ ] Mobile responsive.
+- [ ] Semua integration tests lulus.
+
+---
+
+# BAB 17. FUTURE DEVELOPMENT
+
+Setelah versi utama stabil, pengembangan dapat dilanjutkan menjadi platform SaaS yang lebih luas.
+
+### V2 — SaaS Commercial
+
+- Subscription plans.
+- Free, Pro dan Enterprise.
+- Custom domain.
+- Organization branding.
+- Payment gateway.
+- Usage limits.
+- Billing dashboard.
+
+### V3 — Advanced Volleyball Ecosystem
+
+- Online team registration.
+- Digital player cards.
+- QR check-in.
+- Digital referee sheets.
+- Advanced player statistics.
+- Top Scorer.
+- Best Setter.
+- Best Libero.
+- MVP Awards.
+- Tournament analytics.
+- Live public scoreboard.
+
+### V4 — ARDEV Sports Ecosystem
+
+- Volleyball Tournament Manager.
+- Club Management.
+- Athlete Management.
+- Training Management.
+- League Management.
+- Sports Event Management.
+
+---
+
+# BAB 18. FINAL PRODUCT DECISIONS
+
+Keputusan dasar produk yang digunakan sebagai acuan pembangunan:
+
+| Item | Final Decision |
+|---|---|
+| Product Name | VOLLEY MANAGER |
+| Product Owner | ARDEV |
+| Business Model | Multi-Organization SaaS |
+| Frontend | React + Vite |
+| Language | TypeScript |
+| Backend | Node.js + Express |
+| Database | TiDB Cloud Starter |
+| Database Driver | mysql2 |
+| API | REST API |
+| Authentication | Secure Backend Authentication |
+| UI Theme | Modern SaaS Light Mode |
+| Competition Format | All Configurable Formats |
+| Team Capacity | 4–64+ |
+| Registration | Admin Input First |
+| Public Portal | Dedicated URL Per Tournament |
+| Deployment | Vercel + Backend Hosting + TiDB |
+
+## FINAL PRODUCT STATEMENT
+
+VOLLEY MANAGER adalah platform pengelolaan turnamen bola voli berbasis web yang mengintegrasikan administrasi peserta, drawing pool, penyusunan jadwal, pengelolaan pertandingan, input skor, perhitungan poin, klasemen, ranking, qualification, knockout bracket, publikasi hasil dan pelaporan kompetisi.
+
+Produk dikembangkan oleh ARDEV dengan arsitektur modular, database relasional TiDB Cloud, dan sistem multi-organisasi sehingga dapat digunakan oleh berbagai klub dan penyelenggara turnamen.
+
+**END OF MASTER PRD**
+
+Document Owner: ARDEV  
+Product: VOLLEY MANAGER  
+Version: 2.0

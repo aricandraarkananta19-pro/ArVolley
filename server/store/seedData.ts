@@ -86,7 +86,7 @@ export function createInitialSeedState(): DatabaseState {
   const now = new Date().toISOString();
   const today = new Date().toISOString().slice(0, 10);
 
-  // Runtime-generated non-hardcoded secret passwords for seeded demo users (login uses demo-session or new user registration)
+  // Runtime-generated non-hardcoded secret passwords for seeded users (override admin via ADMIN_BOOTSTRAP_PASSCODE env or register a new user)
   const runtimeSeedSecret = crypto.randomBytes(24).toString('hex');
   const makeUser = (
     id: string,

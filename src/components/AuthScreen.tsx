@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Globe,
-  ArrowRight,
   Eye,
   EyeOff,
   Lock,
@@ -59,25 +58,6 @@ export function AuthScreen({
   const switchMode = (next: 'login' | 'register' | 'forgot') => {
     setFormError(null);
     setMode(next);
-  };
-
-  const handleDemoEnter = async () => {
-    setFormError(null);
-    setLoading(true);
-    try {
-      const data = await apiRequest<AuthPayload>('/auth/demo-session', {
-        method: 'POST',
-        skipAuth: true,
-      });
-      onAuthenticated(data);
-      onToast('success', 'Masuk ke workspace ARDEV Sports & PBVSI Semarang.');
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Gagal memulai sesi.';
-      setFormError(msg);
-      onToast('error', msg);
-    } finally {
-      setLoading(false);
-    }
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -387,32 +367,6 @@ export function AuthScreen({
                 {loading ? 'Memverifikasi akun...' : 'Masuk ke Dashboard'}
               </button>
 
-              {/* Hairline Divider */}
-              <div className="relative py-2.5">
-                <div className="absolute inset-0 flex items-center" aria-hidden="true">
-                  <div className="w-full border-t border-slate-200" />
-                </div>
-                <div className="relative flex justify-center">
-                  <span className="bg-white px-3 text-[11px] font-medium text-slate-400">
-                    atau jelajahi workspace contoh
-                  </span>
-                </div>
-              </div>
-
-              {/* Clean Secondary Demo Workspace Action */}
-              <button
-                type="button"
-                disabled={loading}
-                onClick={handleDemoEnter}
-                className="w-full py-2.5 px-4 bg-white hover:bg-blue-50/60 text-[#172D4A] border border-slate-300 hover:border-[#2563EB] text-sm font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2563EB] disabled:opacity-60 whitespace-nowrap"
-              >
-                <span>Masuk Demo PORVOS CUP 2027</span>
-                <ArrowRight className="w-4 h-4 text-[#2563EB]" />
-              </button>
-
-              <p className="text-[11px] text-slate-400 text-center pt-1 leading-relaxed">
-                Workspace demo dilengkapi 2 organisasi, 3 turnamen aktif, data tim, drawing pool, dan live scoring.
-              </p>
             </form>
           )}
 

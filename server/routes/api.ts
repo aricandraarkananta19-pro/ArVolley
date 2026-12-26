@@ -156,34 +156,6 @@ function getLatestDrawForCategory(categoryId: string): DrawRecord | undefined {
 // ===========================================================================
 // MODULE 01 — AUTHENTICATION & SESSIONS
 // ===========================================================================
-apiRouter.post('/auth/demo-session', rateLimit(60, 60_000), (req, res) => {
-  // Issues a real server-verified Bearer token for the seeded ARDEV Sports owner workspace
-  const owner = db.data.users.find((u) => u.id === 'usr-owner-01') ?? db.data.users[0];
-  if (!owner) {
-    return res.status(500).json({ error: 'Seed user tidak tersedia.' });
-  }
-  const org = db.data.organizations[0];
-  const token = generateSessionToken();
-  const session: UserSession = {
-    token,
-    userId: owner.id,
-    activeOrganizationId: org.id,
-    createdAt: new Date().toISOString(),
-    lastActiveAt: new Date().toISOString(),
-    userAgent: String(req.headers['user-agent'] || 'Web Browser').slice(0, 120),
-  };
-  db.data.sessions.push(session);
-  db.save();
-
-  const orgs = getUserOrganizations(owner);
-  res.json({
-    token,
-    user: db.sanitizeUser(owner),
-    activeOrganizationId: org.id,
-    activeRole: 'ORG_OWNER' as RoleType,
-    organizations: orgs,
-  });
-});
 
 function getUserOrganizations(user: StoredUser): Array<Organization & { memberRole: RoleType }> {
   if (user.role === 'SUPER_ADMIN') {

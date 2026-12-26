@@ -131,14 +131,19 @@ export function PublicPortalPage({
       {/* Clean 3-Zone Top Bar Contract */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-          <div className="flex items-center gap-2.5 shrink-0">
-            <span className="w-8 h-8 rounded-lg bg-[#172D4A] text-white font-display font-extrabold text-xs flex items-center justify-center">
-              AV
-            </span>
-            <span className="font-display font-bold text-[15px] tracking-tight text-[#172D4A] whitespace-nowrap">
-              ArVolley by ARDEV
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={() => setTab('overview')}
+            className="flex items-center shrink-0 focus:outline-none"
+            aria-label="ArVolley by ArDev — Beranda Portal Publik"
+          >
+            <img
+              src="/assets/aistudio/ArVolley_AV_Volleyball_Logo_a6e7e497.png"
+              alt="ArVolley by ArDev"
+              referrerPolicy="no-referrer"
+              className="h-12 w-auto object-contain block"
+            />
+          </button>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
             {[

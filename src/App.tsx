@@ -184,11 +184,15 @@ export default function App() {
   if (bootstrapping) {
     return (
       <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
-        <div className="text-center space-y-3">
-          <div className="w-11 h-11 rounded-xl bg-[#172D4A] text-white font-display font-extrabold text-base flex items-center justify-center mx-auto">
-            AV
+        <div className="text-center space-y-4">
+          <div className="bg-white border border-slate-200 rounded-xl px-5 py-3 shadow-sm mx-auto w-fit">
+            <img
+              src="/assets/aistudio/ArVolley_AV_Volleyball_Logo_a6e7e497.png"
+              alt="ArVolley by ArDev"
+              referrerPolicy="no-referrer"
+              className="h-20 w-auto object-contain block"
+            />
           </div>
-          <p className="text-sm font-semibold text-[#0F172A] font-display">ArVolley by ARDEV</p>
           <p className="text-xs text-slate-500">Menyiapkan workspace kompetisi...</p>
         </div>
       </div>

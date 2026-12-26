@@ -148,22 +148,23 @@ export function SidebarLayout({
 
   const SidebarContent = (
     <div className="flex flex-col h-full bg-[#172D4A] text-white">
-      {/* Brand Lockup — clean single-line wordmark */}
-      <div className="h-16 px-5 flex items-center justify-between border-b border-white/10 shrink-0">
+      {/* Brand Lockup — official logo */}
+      <div className="h-[76px] px-4 flex items-center justify-between gap-2 border-b border-white/10 shrink-0">
         <button
           type="button"
           onClick={() => {
             onNavigate('dashboard');
             setMobileOpen(false);
           }}
-          className="flex items-center gap-2.5 text-left"
+          className="bg-white rounded-lg px-2.5 py-1 shadow-sm flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-blue-400"
+          aria-label="ArVolley by ArDev — Ke Dashboard"
         >
-          <span className="w-8 h-8 rounded-lg bg-[#2563EB] flex items-center justify-center font-display font-extrabold text-sm tracking-tight shrink-0">
-            AV
-          </span>
-          <span className="font-display font-bold text-[14px] tracking-tight text-white whitespace-nowrap">
-            ArVolley by ARDEV
-          </span>
+          <img
+            src="/assets/aistudio/ArVolley_AV_Volleyball_Logo_a6e7e497.png"
+            alt="ArVolley by ArDev"
+            referrerPolicy="no-referrer"
+            className="h-11 w-auto max-w-[180px] object-contain block"
+          />
         </button>
         <button
           type="button"

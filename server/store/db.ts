@@ -210,12 +210,30 @@ class VolleyStore {
     this.state = this.loadOrSeed();
   }
 
+  private applyEnvAdminPasscode(state: DatabaseState): boolean {
+    const passcode = process.env.ADMIN_BOOTSTRAP_PASSCODE?.trim();
+    if (!passcode || passcode.length < 6) return false;
+    const targets = state.users.filter(
+      (u) => u.id === 'usr-owner-01' || u.id === 'usr-admin-02'
+    );
+    if (targets.length === 0) return false;
+    for (const u of targets) {
+      const { hash, salt } = hashPassword(passcode);
+      u.passwordHash = hash;
+      u.passwordSalt = salt;
+    }
+    return true;
+  }
+
   private loadOrSeed(): DatabaseState {
     try {
       if (fs.existsSync(DATA_FILE)) {
         const raw = fs.readFileSync(DATA_FILE, 'utf-8');
         const parsed = JSON.parse(raw) as DatabaseState;
         if (parsed && Array.isArray(parsed.organizations) && parsed.organizations.length > 0) {
+          if (this.applyEnvAdminPasscode(parsed)) {
+            this.persist(parsed);
+          }
           return parsed;
         }
       }
@@ -223,6 +241,7 @@ class VolleyStore {
       // Fall back to fresh seed on corrupt state
     }
     const seeded = createInitialSeedState();
+    this.applyEnvAdminPasscode(seeded);
     this.persist(seeded);
     return seeded;
   }
@@ -237,6 +256,7 @@ class VolleyStore {
 
   public resetToSeed(): void {
     this.state = createInitialSeedState();
+    this.applyEnvAdminPasscode(this.state);
     this.persist(this.state);
   }
 

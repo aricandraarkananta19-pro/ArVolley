@@ -163,13 +163,13 @@ export function AuthScreen({
 
         {/* Top Brand Row */}
         <div className="relative z-10 px-6 sm:px-10 lg:px-12 pt-7 lg:pt-10 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="w-9 h-9 rounded-lg bg-[#2563EB] flex items-center justify-center font-display font-extrabold text-white text-sm tracking-tight shadow-sm">
-              AV
-            </div>
-            <span className="font-display text-[17px] font-bold tracking-tight text-white whitespace-nowrap">
-              ArVolley by ARDEV
-            </span>
+          <div className="bg-white rounded-xl px-3.5 py-1.5 shadow-sm shrink-0">
+            <img
+              src="/assets/aistudio/ArVolley_AV_Volleyball_Logo_a6e7e497.png"
+              alt="ArVolley by ArDev"
+              referrerPolicy="no-referrer"
+              className="h-11 sm:h-12 w-auto object-contain block"
+            />
           </div>
 
           <button
